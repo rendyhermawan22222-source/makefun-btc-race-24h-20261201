@@ -188,7 +188,8 @@ function onBatch(state: BarsState, batch: Batch): (BuyInput | SellInput)[] {
       return [{ side: 'sell', symbol: SYMBOL, qty, max_slippage_bps: MAX_SLIPPAGE_BPS }];
     }
     // Stage two: the bounce confirmed, or the valley got deeper and cheaper.
-    if (stage === 1 && probeFill > 0) {
+    // (Main rides only: the late safety net stays half-size by design.)
+    if (stage === 1 && probeFill > 0 && plan === MAIN_PLAN) {
       const vsProbe = ((close - probeFill) / probeFill) * 10000;
       if (vsProbe >= ADD_UP_BPS || vsProbe <= -ADD_DOWN_BPS) {
         const room = state.weightRoom(SYMBOL);
